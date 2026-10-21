@@ -34,7 +34,8 @@ target_link_libraries(ce PUBLIC ct)
 
 FIND_PACKAGE(CUDA QUIET)
 IF(CUDA_FOUND)
-    set(CUDA_NVCC_FLAGS "${CUDA_NVCC_FLAGS} -std=c++11")
+    # CUDA 13's CCCL headers (thrust/cub/libcu++) require C++17
+    set(CUDA_NVCC_FLAGS "${CUDA_NVCC_FLAGS} -std=c++17")
     if(CUDA_TOOLKIT_INCLUDE)
     #    TARGET_INCLUDE_DIRECTORIES(ce PUBLIC $<BUILD_INTERFACE:${CUDA_TOOLKIT_INCLUDE}>)
     endif()
@@ -61,6 +62,9 @@ if(BUILD_TESTS)
         TARGET_LINK_LIBRARIES(test_ce_cuda_sync
             PUBLIC ce
         )
+        # the host side (cuda_sync.cpp) also includes CCCL headers via
+        # cuda_sync.hpp, which require C++17 on CUDA 13+
+        set_target_properties(test_ce_cuda_sync PROPERTIES CXX_STANDARD 17)
         add_test(test_ce_cuda_sync test_ce_cuda_sync)
     ENDIF()
 
